@@ -9,26 +9,27 @@ using System.Threading.Tasks;
 namespace IG.Lib.Events
 {
 
-    public class NotificationFilter<TSender, TEventArgs, TFilterData> : INotificationFilter<TSender, TEventArgs, TFilterData>
+
+
+    public class NotificationFilter<TSender, TEventArgs> : INotificationFilter<TSender, TEventArgs>
         where TSender : class
-        where TFilterData: class
     {
 
-        public NotificationFilter(NotificationFilterDelegate<TSender, TEventArgs, TFilterData> filterDelegate)
+        public NotificationFilter(NotificationFilterDelegate<TSender, TEventArgs> filterDelegate)
         {
             FilterDelegate = filterDelegate;
         }
 
-        public NotificationFilter(INotificationFilter<TSender, TEventArgs, TFilterData> filterObject)
+        public NotificationFilter(INotificationFilter<TSender, TEventArgs> filterObject)
         {
             FilterObject = filterObject;
         }
 
-        protected virtual NotificationFilterDelegate<TSender, TEventArgs, TFilterData> FilterDelegate { get; private set; }
+        protected virtual NotificationFilterDelegate<TSender, TEventArgs> FilterDelegate { get; private set; }
 
-        protected virtual INotificationFilter<TSender, TEventArgs, TFilterData> FilterObject { get; private set; }
+        protected virtual INotificationFilter<TSender, TEventArgs> FilterObject { get; private set; }
 
-        public virtual bool Matches(TSender sender, TEventArgs eventArgs, TFilterData filterData)
+        public virtual bool Matches(TSender sender, TEventArgs eventArgs)
         {
             if (FilterObject != null)
             {
@@ -36,32 +37,28 @@ namespace IG.Lib.Events
                 {
                     throw new InvalidOperationException("Both notification filter object and delegate are specified, do not know which one to use.");
                 }
-                return FilterObject.Matches(sender, eventArgs, filterData);
+                return FilterObject.Matches(sender, eventArgs);
             }
             if (FilterDelegate != null)
             {
-                return FilterDelegate(sender, eventArgs, filterData);
+                return FilterDelegate(sender, eventArgs);
             }
             throw new InvalidOperationException("Neither notification filter nor filter delegate is specified.");
         }
 
     }
 
-    public class NotificationFilter<TEventArgs, TFilterData>: NotificationFilter<object, TEventArgs, TFilterData>, 
-            INotificationFilter<TEventArgs, TFilterData>
-        where TFilterData: class
+    public class NotificationFilter<TEventArgs> : NotificationFilter<object, TEventArgs>,
+            INotificationFilter<TEventArgs>
     {
 
-        public NotificationFilter(NotificationFilterDelegate<object, TEventArgs, TFilterData> filterDelegate): base(filterDelegate)
-        {  }
+        public NotificationFilter(NotificationFilterDelegate<object, TEventArgs> filterDelegate) : base(filterDelegate)
+        { }
 
-        public NotificationFilter(INotificationFilter<object, TEventArgs, TFilterData> filterObject): base(filterObject)
+        public NotificationFilter(INotificationFilter<object, TEventArgs> filterObject) : base(filterObject)
         { }
 
     }
-
-
-
 
 
 }

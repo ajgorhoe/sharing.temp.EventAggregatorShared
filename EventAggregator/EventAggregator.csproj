@@ -42,16 +42,17 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="EventAggregatorGeneric\EventAggregatorGeneric.cs" />
-    <Compile Include="EventAggregatorGeneric\NotificationFilterDelegate.cs" />
+    <Compile Include="EventAggregatorGeneric\NotificationFilterWithData.cs" />
+    <Compile Include="EventAggregatorGeneric\NotificationFilterDelegates.cs" />
     <Compile Include="EventAggregatorGeneric\IEventAggregatorGeneric.cs" />
     <Compile Include="EventAggregatorGeneric\NotificationHandler.cs" />
     <Compile Include="EventAggregatorGeneric\INotificationFilter.cs" />
-    <Compile Include="EventAggregatorGeneric\INotificationFilterData.cs" />
     <Compile Include="EventAggregatorGeneric\INotificationSubscriber.cs" />
     <Compile Include="EventAggregatorGeneric\INotificationSubscription.cs" />
     <Compile Include="EventAggregatorGeneric\NotificationFilter.cs" />
     <Compile Include="EventAggregatorGeneric\NotificationSubscriber.cs" />
     <Compile Include="EventAggregatorGeneric\NotificationSubscription.cs" />
+    <Compile Include="EventAggregatorGeneric\NotificationSubscriptionWithFilterData.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

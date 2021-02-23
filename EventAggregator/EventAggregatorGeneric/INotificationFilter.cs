@@ -8,19 +8,29 @@ namespace IG.Lib.Events
 {
 
 
-
-    public interface INotificationFilter<TSender, TEventArgs, TFilterData>
+    public interface INotificationFilterWithData<TSender, TEventArgs, TFilterData>: INotificationFilter<TSender, TEventArgs>
         where TSender: class
-        where TFilterData: class // , INotificationFilterData
+        where TFilterData: class
     {
 
-        bool Matches(TSender sender, TEventArgs EventArgs, TFilterData TFilterInfo);
+        TFilterData FilterData { get; }
+
+    }
+
+    public interface INotificationFilter<TSender, TEventArgs>
+        where TSender: class
+    {
+
+        bool Matches(TSender sender, TEventArgs eventArgs);
 
     }
 
 
-    public interface INotificationFilter<TEventArgs, TFilterData> : INotificationFilter<object, TEventArgs, TFilterData>
+    public interface INotificationFilterWithData<TEventArgs, TFilterData> : INotificationFilterWithData<object, TEventArgs, TFilterData>
         where TFilterData: class
+    { }
+
+    public interface INotificationFilter<TEventArgs> : INotificationFilter<object, TEventArgs>
     {  }
 
 
