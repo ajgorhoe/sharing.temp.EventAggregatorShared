@@ -54,9 +54,8 @@
     <Compile Include="EventAggregator_TestUtilities\EventDataTypes.cs" />
     <Compile Include="EventAggregator_TestUtilities\FilterDataTypes.cs" />
     <Compile Include="EventAggregator_TestUtilities\Filters.cs" />
-    <Compile Include="EventAggregator_TestUtilities\NotificationPublisher.cs" />
-    <Compile Include="EventAggregator_TestUtilities\Publishers.cs" />
-    <Compile Include="EventAggregator_TestUtilities\Subscriberrs.cs" />
+    <Compile Include="EventAggregator_TestUtilities\NotificationPublishers.cs" />
+    <Compile Include="EventAggregator_TestUtilities\NotificationSubscribers.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

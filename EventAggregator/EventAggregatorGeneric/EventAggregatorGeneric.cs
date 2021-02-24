@@ -46,9 +46,11 @@ namespace IG.Lib.Events
     public abstract class EventAggregatorGeneric<TKey>: IEventAggregatorGeneric
     {
 
+        /// <summary>Used for locking internal resources in objects of this class and inherited classes to provide 
+        /// thread safe operations.</summary>
         protected object Lock { get; } = new object();
 
-        protected virtual Dictionary<TKey, IList<INotificationSubscription>> Subscriptions { get; } = new Dictionary<TKey, IList<INotificationSubscription>>();
+        protected virtual Dictionary<TKey, List<INotificationSubscription>> Subscriptions { get; } = new Dictionary<TKey, List<INotificationSubscription>>();
 
         /// <summary>Publishes a notification (event) of the given type (deterrmined by type parameters).
         /// <para>When this method is caled, the current event aggregator will find all type-matching subscriptions in order to identify
@@ -76,7 +78,9 @@ namespace IG.Lib.Events
         {
             // Obtain access key for the specified type of notifications:
             TKey key = CreateKey<TSender, TEventArgs>();
-            var matchingSubsctiptions = GetMatchingSubscriptions(key);
+            // get a read-only current collection (copy from the live structure) of matching subscriptions, which are 
+            // thread-safe for read operations because the array is a copy (contained references are original references):
+            var matchingSubsctiptions = GetMatchingSubscriptionsCollectionCopy(key);
             foreach (INotificationSubscription untypedSubscription in matchingSubsctiptions)
             {
                 if (untypedSubscription == null)
@@ -117,6 +121,7 @@ namespace IG.Lib.Events
         /// <para>This method just creates the appropriate proxy objects that wrap the provided delegates and calls the
         ///   <see cref="SubscribeToNotifications{TSender, TEventArgs, TFilterData}(INotificationSubscriber{TSender, TEventArgs}, INotificationFilter{TSender, TEventArgs, TFilterData})"/>
         /// to do the job.</para>
+        /// <para>The operation is thread safe. Parallel threads can safely execute thread safe operations of this class simultaneously.</para>
         /// </summary>
         /// <typeparam name="TSender">See the corresponding description in the referenced method documentation.</typeparam>
         /// <typeparam name="TEventArgs">See the corresponding description in the referenced method documentation.</typeparam>
@@ -152,6 +157,7 @@ namespace IG.Lib.Events
         /// <para>This method just creates the appropriate proxy objects that wrap the provided delegates and calls the
         ///   <see cref="SubscribeToNotifications{TSender, TEventArgs, TFilterData}(INotificationSubscriber{TSender, TEventArgs}, INotificationFilter{TSender, TEventArgs, TFilterData})"/>
         /// to do the job.</para>
+        /// <para>The operation is thread safe. Parallel threads can safely execute thread safe operations of this class simultaneously.</para>
         /// </summary>
         /// <typeparam name="TSender">See the corresponding description in the referenced method documentation.</typeparam>
         /// <typeparam name="TEventArgs">See the corresponding description in the referenced method documentation.</typeparam>
@@ -186,6 +192,7 @@ namespace IG.Lib.Events
         /// <summary>Creates and registers a subscription to receive the appropriate (type-matching) notifications (by invoking the handler on 
         /// <paramref name="notificationFilter"/>, possibly after filtering notifications by <paramref name="notificationFilter"/>), and returns
         /// the subscription object to the caller (subscriber) such that the caller can use it to unsubscribe later.
+        /// <para>The operation is thread safe. Parallel threads can safely execute thread safe operations of this class simultaneously.</para>
         /// </summary>
         /// <typeparam name="TSender">Type of the sender parameter in <see cref="INotificationSubscriber{TSender, TEventArgs}.HandleNotification(TSender, TEventArgs)"/>
         /// that will handle the subscribed notifications (events) when they are sent by the current event aggregator. 
@@ -207,7 +214,6 @@ namespace IG.Lib.Events
                 INotificationFilter<TSender, TEventArgs> notificationFilter
             )
             where TSender : class
-        //where TFilterData : class
         {
             if (notificationHandlingObject == null)
             {
@@ -224,38 +230,69 @@ namespace IG.Lib.Events
             return subscription;
         }
 
-
-        /// <summary>Returns the list of subscriptions contained under the specific key.</summary>
+        /// <summary>Returns the list of subscriptions contained under the specific key.
+        /// <para>The returned list is NOT thread safe, i.e., several threads that obtain this list can not safely perform operations
+        /// on it, and need to lock the list by <see cref="Lock"/> property.</para></summary>
         /// <param name="key">Key to access list of subscriptions of the same type (i.e., subscriptions that have the
         /// same parameter type of the generic <see cref="NotificationFilter{TSender, TEventArgs, TFilterData}"/> delegate).</param>
-        /// <returns></returns>
-        protected IList<INotificationSubscription> GetMatchingSubscriptions(TKey key)
+        /// <returns>List of subscriptions matchig the current key, which is a live part of the supporting structure storing
+        /// subscriptions and is NOT thread safe.</returns>
+        protected List<INotificationSubscription> GetMatchingSubscriptionListThreadUnsafe(TKey key)
         {
             if (Subscriptions.ContainsKey(key))
             {
                 return Subscriptions[key];
-            } else
+            }
+            else
             {
                 return null;
             }
         }
 
+
+        /// <summary>Returns the read-only array copy of subscriptions registered under the specific key.
+        /// <para>The returned array is thread safe, i.e., several threads that obtain this array can safely perform access operations
+        /// on its members. The operation itself is also thread safe.</para></summary>
+        /// <param name="key">Key to access list of subscriptions of the same type (i.e., subscriptions that have the
+        /// same parameter type of the generic <see cref="NotificationFilter{TSender, TEventArgs, TFilterData}"/> delegate).</param>
+        /// <returns>A current (up-to-date) array copy of subscriptions matchig the specified key, copied from the supporting structure storing
+        /// subscriptions in a thread-safe way.</returns>
+        protected INotificationSubscription[] GetMatchingSubscriptionsCollectionCopy(TKey key)
+        {
+            lock (Lock)
+            {
+                if (Subscriptions.ContainsKey(key))
+                {
+                    return Subscriptions[key].ToArray();
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
         /// <summary>Adds subscription to the list of subscriptions accessible via the specified key. The same 
-        /// <paramref name="subscription"/> is added only once.</summary>
+        /// <paramref name="subscription"/> is added only once.
+        /// <para>The operation is thread safe.</para></summary>
         /// <param name="key">The key to be used to access the list of subscriptions registered at this key.</param>
         /// <param name="subscription">Subscription to be added to the list of subscriptions under the specified key.</param>
         protected virtual void AddSubscription(TKey key, INotificationSubscription subscription)
         {
-            IList<INotificationSubscription> typeSubscriptionList = GetMatchingSubscriptions(key);
-            if (typeSubscriptionList == null)
+            lock (Lock)
             {
-                typeSubscriptionList = new List<INotificationSubscription>();
-                Subscriptions[key] = typeSubscriptionList;
-            } 
-            if (!typeSubscriptionList.Contains(subscription))
-            {
-                typeSubscriptionList.Add(subscription);
-            } 
+                List<INotificationSubscription> typeSubscriptionList = GetMatchingSubscriptionListThreadUnsafe(key);
+                if (typeSubscriptionList == null)
+                {
+                    typeSubscriptionList = new List<INotificationSubscription>();
+                    Subscriptions[key] = typeSubscriptionList;
+                }
+                if (!typeSubscriptionList.Contains(subscription))
+                {
+                    typeSubscriptionList.Add(subscription);
+                }
+            }
         }
 
 
@@ -266,12 +303,6 @@ namespace IG.Lib.Events
         {
             return CreateKey(typeof(TSender), typeof(TEventArgs));
         }
-
-        //protected TKey CreateKeyNofiltered<TSender, TEventArgs>()
-        //    where TSender : class 
-        //{
-        //    return CreateKey<TSender, TEventArgs, object>();
-        //}
 
         protected TKey CreateKeyNofiltered<TEventArgs>()
         {

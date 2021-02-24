@@ -1,4 +1,6 @@
-﻿using System;
+﻿// Copyright (c) Igor Grešovnik (2008 - present); Investigative Generic Library's experimentation project.
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace IG.Tests.Events
 {
-    public class WindowData: GlobalyIdentifiable
+    public class WindowData: GloballyIdentifiableTestUtil
     {
         public WindowData(string windowName, int windowHandle, string ownerName) 
         { WindowName = windowName; WindowHandle = windowHandle; OwnerName = ownerName; }
@@ -19,7 +21,7 @@ namespace IG.Tests.Events
         }
     }
 
-    public class CityData: GlobalyIdentifiable
+    public class CityData: GloballyIdentifiableTestUtil
     {
         public CityData(string name, int inhabitants) 
         { Name = name; Inhabitants = inhabitants; }
@@ -34,8 +36,8 @@ namespace IG.Tests.Events
 
     public class CityDataExtended : CityData
     {
-        public CityDataExtended(string name, int inhabitants, double rating): base(name, inhabitants)
-        { Rating = rating;  }
+        public CityDataExtended(string name, int inhabitants, double rating) : base(name, inhabitants)
+        { Rating = rating; }
         public double Rating { get; protected set; }
         public override string ToString()
         {

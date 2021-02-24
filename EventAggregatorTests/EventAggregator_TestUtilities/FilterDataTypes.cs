@@ -1,4 +1,6 @@
-﻿using System;
+﻿// Copyright (c) Igor Grešovnik (2008 - present); Investigative Generic Library's experimentation project.
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace IG.Tests.Events
 {
-    public class CityFilterData: GlobalyIdentifiable
+    public class CityFilterData: GloballyIdentifiableTestUtil
     {
         public CityFilterData(int minInhabitants = 0, int maxInhabitants = 50000000, double minRating = 0.0, double maxRating = 10.0)
         {

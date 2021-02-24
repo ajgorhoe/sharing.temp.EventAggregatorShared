@@ -1,4 +1,6 @@
-﻿using System;
+﻿// Copyright (c) Igor Grešovnik (2008 - present); Investigative Generic Library's experimentation project.
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,7 +9,7 @@ using IG.Lib.Events;
 
 namespace IG.Tests.Events
 {
-    public class CityFilter : GlobalyIdentifiable, INotificationFilterWithData<object, CityData, CityFilterData>
+    public class CityFilter : GloballyIdentifiableTestUtil, INotificationFilterWithData<object, CityData, CityFilterData>
     {
         public CityFilterData FilterData { get; set; }
         public bool Matches(object sender, CityData eventArgs)
