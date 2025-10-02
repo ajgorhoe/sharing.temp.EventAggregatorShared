@@ -12,6 +12,12 @@ asynshronous triggering of events in a parallel thread should be added to cover 
 **Note**:
 This project is not actively developed. A heavily modified and updated version of the event aggregator may be included in another IGLib project.
 
+### Building the Projects
+
+Before building, **run** the PowerShell script **`scripts/UpdateDepencencyRepos.ps1`** to clone dependency repositories. These will be cloned side-by-side with this repository.
+
+Build the project solution (`EventAggregator.sln`) by .NET SDK, Visual Studio, VS Code, or any other tool for building .NET projects.
+
 ## License
 
 Copyright © Igor Grešovnik.
