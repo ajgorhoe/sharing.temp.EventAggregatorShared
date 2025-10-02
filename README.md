@@ -1,17 +1,28 @@
+# Generic Event Aggregator
 
-# Template for Sharing Repositories
+Copyright (c) Igor Grešovnik
 
-## About This Repository
+## About Event Aggregator
 
-This is a template repository used as basis of varioius sharing repositories, such as those intended as *whiteboads*, *scratchpads*, or temporary repositories for *collaborating on experimental projects*.
+This is a simple generic event aggregator, launched as learning / experimental project of the Investigative Generic Library. The project was created to experiment with a way to fulfill a specific need in the scope of my professional work at that time.
 
-For more information on this, see [the following document](https://github.com/ajgorhoe/IGLib.workspace.base.iglearn/blob/master/learn/z_SharingRepos/0readme_SharingRepos.md) (note: the document is in a private repository that may not be accessible to you).
+There might be some extensions of the project in the future. In particular,
+asynshronous triggering of events in a parallel thread should be added to cover use cases where filtering and execution of events may be too heavy-wight with respect to the expected maximum frequency of the events (because of which synchronous execution might have negative impacts on other tasks performed by the thread that triggers the events).
+
+**Note**:
+This project is not actively developed. A heavily modified and updated version of the event aggregator may be included in another IGLib project.
+
+### Building the Projects
+
+Before building, **run** the PowerShell script **`scripts/UpdateDepencencyRepos.ps1`** to clone dependency repositories. These will be cloned side-by-side with this repository.
+
+Build the project solution (`EventAggregator.sln`) by .NET SDK, Visual Studio, VS Code, or any other tool for building .NET projects.
 
 ## License
 
 Copyright © Igor Grešovnik.
 
-See [LICENSE.md](https://github.com/ajgorhoe/IGLib.sharing.TemplateWhiteboard/blob/main/LICENSE.md) ([local version](./LICENSE.md)) for license information.
+See [LICENSE.md](https://github.com/ajgorhoe/IGLib.modules.IGLibEventAggregator/blob/main/LICENSE.md) ([local version](./LICENSE.md)) for license information.
 
 Disclaimer:  
-The repository owner reserves the right to change the license to any of the commonly used open source licenses, such as the Apache-2, MIT, or CDDL.
+The repository owner reserves the right to change the license to any of the permissive open source licenses, such as the Apache-2 or MIT license.
