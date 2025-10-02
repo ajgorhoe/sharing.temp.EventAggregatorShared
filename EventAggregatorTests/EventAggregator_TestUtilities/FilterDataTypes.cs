@@ -5,10 +5,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using IG.Lib;
 
 namespace IG.Tests.Events
 {
-
 
     /// <summary>Marker interfaces for filter data types used for tests.
     /// <para>In general, filter data types don'n need to implement any interface but must be reference types.</para></summary>

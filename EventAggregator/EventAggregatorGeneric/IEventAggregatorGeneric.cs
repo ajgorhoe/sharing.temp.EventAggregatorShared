@@ -57,11 +57,11 @@ namespace IG.Lib.Events
         /// <seealso cref="SubscribeToNotifications{TSender, TEventArgs, TFilterData}(INotificationSubscriber{TSender, TEventArgs}, INotificationFilter{TSender, TEventArgs, TFilterData})"/>
         INotificationSubscription<TSender, TEventArgs> SubscribeToNotifications<TSender, TEventArgs>(
                 NotificationHandler<TSender, TEventArgs> notificationHandler,
-                NotificationFilterDelegate<TSender, TEventArgs> notificationFilterDelegate)
+                NotificationFilterDelegate<TSender, TEventArgs> notificationFilterDelegate = null)
             where TSender : class;
 
         /// <summary>Creates and registers a subscription to receive the appropriate (type-matching) notifications (by invoking the specified 
-        /// <paramref name="notificationHandler"/>, possibly after filtering notifications by <paramref name="notificationFilterDelegate"/>), 
+        /// <paramref name="notificationHandler"/>, possibly after filtering notifications by <paramref name="notificationFilterWithDataDelegate"/>), 
         /// and returns the subscription object to the caller (subscriber) such that the caller can use it to unsubscribe later.
         /// <para>This method just creates the appropriate proxy objects that wrap the provided delegates and calls the
         ///   <see cref="SubscribeToNotifications{TSender, TEventArgs, TFilterData}(INotificationSubscriber{TSender, TEventArgs}, INotificationFilter{TSender, TEventArgs, TFilterData})"/>
@@ -71,13 +71,15 @@ namespace IG.Lib.Events
         /// <typeparam name="TEventArgs">See the corresponding description in the referenced method documentation.</typeparam>
         /// <typeparam name="TFilterData">See the corresponding description in the referenced method documentation.</typeparam>
         /// <param name="notificationHandler">Handler to be called by the current event aggregator on matching events.</param>
-        /// <param name="notificationFilterDelegate">Optional filter delegate to be called by the current event aggregator in order to determine
+        /// <param name="notificationFilterWithDataDelegate">Filter delegate to be called by the current event aggregator in order to determine
         /// whether the matching notification / event should actually be passed to the subscriber.</param>
+        /// <param name="filterData">Filter data that is passed to <paramref name="notificationFilterWithDataDelegate"/> as
+        /// data parameter where evaluating the filtering condition.</param>
         /// <returns></returns>
         /// <seealso cref="SubscribeToNotifications{TSender, TEventArgs, TFilterData}(INotificationSubscriber{TSender, TEventArgs}, INotificationFilter{TSender, TEventArgs, TFilterData})"/>
         INotificationSubscription<TSender, TEventArgs> SubscribeToNotifications<TSender, TEventArgs, TFilterData>(
                 NotificationHandler<TSender, TEventArgs> notificationHandler,
-                NotificationFilterWithDataDelegate<TSender, TEventArgs, TFilterData> notificationFilterDelegate,
+                NotificationFilterWithDataDelegate<TSender, TEventArgs, TFilterData> notificationFilterWithDataDelegate,
                 TFilterData filterData)
             where TSender : class
             where TFilterData : class;
@@ -96,16 +98,40 @@ namespace IG.Lib.Events
         /// that will optinally (when <paramref name="notificationFilter"/> is defined) evaluate the filtering condition such that the current event aggregator
         /// can decide whether a specific (type-matching) notification should actually be passed to the subscriber.</typeparam>
         /// <param name="notificationHandlingObject">Object that contains the handler for the notification, invoked by the aggregattor when a matching notification
-        /// seoccurs on the source (input) side.</param>
+        /// occurs on the source (input) side.</param>
         /// <param name="notificationFilter">Optional filter object that can be applied (by calling its <see cref="INotificationFilter{TSender, TEventArgs, TFilterData}.
         /// Matches(TSender, TEventArgs, TFilterData)"/> method) by the aggregator in otder to decide whether the specific type-matching notification should 
         /// actually be passed to the subscriber. </param>
         /// <returns>Subscription object that can be used to unsubscribe certain subscription.</returns>
         INotificationSubscription<TSender, TEventArgs> SubscribeToNotifications<TSender, TEventArgs>(
                 INotificationSubscriber<TSender, TEventArgs> notificationHandlingObject,
-                INotificationFilter<TSender, TEventArgs> notificationFilter
+                INotificationFilter<TSender, TEventArgs> notificationFilter = null
             )
             where TSender : class;
+
+        /// <summary>Creates and registers a subscription to receive the appropriate (type-matching) notifications (by invoking the specified 
+        /// <paramref name="notificationHandler"/>, possibly after filtering notifications by <paramref name="notificationFilterDelegate"/>), 
+        /// and returns the subscription object to the caller (subscriber) such that the caller can use it to unsubscribe later.
+        /// <para>This method just creates the appropriate proxy objects that wrap the provided delegates and calls the
+        ///   <see cref="SubscribeToNotifications{TSender, TEventArgs, TFilterData}(INotificationSubscriber{TSender, TEventArgs}, INotificationFilter{TSender, TEventArgs, TFilterData})"/>
+        /// to do the job.</para>
+        /// </summary>
+        /// <typeparam name="TSender">See the corresponding description in the referenced method documentation.</typeparam>
+        /// <typeparam name="TEventArgs">See the corresponding description in the referenced method documentation.</typeparam>
+        /// <typeparam name="TFilterData">See the corresponding description in the referenced method documentation.</typeparam>
+        /// <param name="notificationHandlingObject">Object that contains the handler for the notification, invoked by the aggregattor when a matching notification
+        /// occurs on the source (input) side.</param>
+        /// <param name="notificationFilterDelegate">Optional filter delegate to be called by the current event aggregator in order to determine
+        /// whether the matching notification / event should actually be passed to the subscriber.</param>
+        /// <returns></returns>
+        /// <seealso cref="SubscribeToNotifications{TSender, TEventArgs, TFilterData}(INotificationSubscriber{TSender, TEventArgs}, INotificationFilter{TSender, TEventArgs, TFilterData})"/>
+        INotificationSubscription<TSender, TEventArgs> SubscribeToNotifications<TSender, TEventArgs>(
+                INotificationSubscriber<TSender, TEventArgs> notificationHandlingObject,
+                NotificationFilterDelegate<TSender, TEventArgs> notificationFilterDelegate)
+            where TSender : class;
+
+
+
 
         /// <summary>Unsubscribes the subscription defined by <paramref name="subscription"/>, and returns true if
         /// the operaiton was successful, and false if not.</summary>

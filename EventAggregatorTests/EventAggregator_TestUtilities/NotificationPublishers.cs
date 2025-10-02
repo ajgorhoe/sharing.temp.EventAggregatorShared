@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using IG.Lib.Events;
+using IG.Lib;
 
 namespace IG.Tests.Events
 {

@@ -1,0 +1,3 @@
+[submodule "modules/IGLibCore"]
+	path = modules/IGLibCore
+	url = https://github.com/ajgorhoe/IGLib.modules.IGLibCore.git

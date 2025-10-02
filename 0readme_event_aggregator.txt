@@ -11,3 +11,8 @@ Repo iglib.misc.eventaggregator.git:
   Commit: 3b483c689198cdbd3fc14d49f8d3ebc9500e5dfe
   Branch: master
 
+  7. 3. 2021:
+  Commit: 3004c8e0a24333e8076881a91e926cf444237aeb
+  Branch: master
+  Changes: added tests for filtering and performance tests; minor improvements.
+

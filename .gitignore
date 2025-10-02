@@ -2,6 +2,8 @@
 /.git
 /.git1
 /IGLib_EventAggregator_for_Nuance
+/IGLib_EventAggregator_for_Nuance_*.zip
+
 
 # Global ignore settings:
 
@@ -242,6 +244,5 @@ project.lock.json
 #####
 # End of core ignore list, below put you custom 'per project' settings (patterns or path)
 #####
-
 
 

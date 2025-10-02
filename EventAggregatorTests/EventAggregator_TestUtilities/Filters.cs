@@ -6,11 +6,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using IG.Lib.Events;
+using IG.Lib;
 
 namespace IG.Tests.Events
 {
-    public class CityFilter : GloballyIdentifiableTestUtil, 
-        INotificationFilterWithData<object, CityDataExtended, CityFilterData>, IGloballyIdentifiable
+    public class CityFilter<TSender> : GloballyIdentifiableTestUtil, 
+        INotificationFilterWithData<TSender, CityDataExtended, CityFilterData>, IGloballyIdentifiable
+        where TSender: class
     {
 
         public CityFilter(CityFilterData filterData = null)
@@ -19,7 +21,7 @@ namespace IG.Tests.Events
         }
 
         public CityFilterData FilterData { get; set; }
-        public virtual bool Matches(object sender, CityDataExtended eventArgs)
+        public virtual bool Matches(TSender sender, CityDataExtended eventArgs)
         {
             if (FilterData == null)
                 return true;
@@ -33,10 +35,11 @@ namespace IG.Tests.Events
         }
     }
 
-    public class CityFilterExtended : CityFilter, 
-        INotificationFilterWithData<object, CityDataExtended, CityFilterData>,
-        INotificationFilter<object, CityDataExtended>,
+    public class CityFilterExtended<TSender> : CityFilter<TSender>, 
+        INotificationFilterWithData<TSender, CityDataExtended, CityFilterData>,
+        INotificationFilter<TSender, CityDataExtended>,
         IGloballyIdentifiable
+        where TSender: class
     {
 
         public CityFilterExtended(CityFilterData filterData = null): base(filterData)
@@ -44,7 +47,7 @@ namespace IG.Tests.Events
             FilterData = filterData;
         }
 
-        public override bool Matches(object sender, CityDataExtended eventArgs)
+        public override bool Matches(TSender sender, CityDataExtended eventArgs)
         {
             if (FilterData == null)
                 return true;
