@@ -36,10 +36,12 @@ namespace IG.Lib.Events
                     throw new InvalidOperationException("Both notification handler object and delegate are specified, do not know which one to use.");
                 }
                 HandlerObject.HandleNotification(sender, eventArgs);
+                return;
             }
             if (HandlerDelegate != null)
             {
                 HandlerDelegate(sender, eventArgs);
+                return;
             }
             throw new InvalidOperationException("Neither notification object nor delegate is specified.");
         }

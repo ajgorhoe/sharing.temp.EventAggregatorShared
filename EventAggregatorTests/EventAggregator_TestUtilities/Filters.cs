@@ -9,10 +9,17 @@ using IG.Lib.Events;
 
 namespace IG.Tests.Events
 {
-    public class CityFilter : GloballyIdentifiableTestUtil, INotificationFilterWithData<object, CityData, CityFilterData>
+    public class CityFilter : GloballyIdentifiableTestUtil, 
+        INotificationFilterWithData<object, CityDataExtended, CityFilterData>, IGloballyIdentifiable
     {
+
+        public CityFilter(CityFilterData filterData = null)
+        {
+            FilterData = filterData;
+        }
+
         public CityFilterData FilterData { get; set; }
-        public bool Matches(object sender, CityData eventArgs)
+        public virtual bool Matches(object sender, CityDataExtended eventArgs)
         {
             if (FilterData == null)
                 return true;
@@ -26,9 +33,18 @@ namespace IG.Tests.Events
         }
     }
 
-    public class CityFilterExtended : CityFilter, INotificationFilterWithData<object, CityDataExtended, CityFilterData>
+    public class CityFilterExtended : CityFilter, 
+        INotificationFilterWithData<object, CityDataExtended, CityFilterData>,
+        INotificationFilter<object, CityDataExtended>,
+        IGloballyIdentifiable
     {
-        public bool Matches(object sender, CityDataExtended eventArgs)
+
+        public CityFilterExtended(CityFilterData filterData = null): base(filterData)
+        {
+            FilterData = filterData;
+        }
+
+        public override bool Matches(object sender, CityDataExtended eventArgs)
         {
             if (FilterData == null)
                 return true;

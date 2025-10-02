@@ -32,6 +32,13 @@ namespace IG.Lib.Events
         {
             return new EventTypeKey(senderType, eventArgsType);
         }
+
+        protected override Dictionary<EventTypeKey, List<INotificationSubscription>> CreateDictionary()
+        {
+            return new Dictionary<EventTypeKey, List<INotificationSubscription>>(
+                new EventTypeKeyEqualityComparer()
+                );
+        }
     }
 
 #endif
@@ -46,11 +53,24 @@ namespace IG.Lib.Events
     public abstract class EventAggregatorGeneric<TKey>: IEventAggregatorGeneric
     {
 
+        protected EventAggregatorGeneric()
+        {
+            Subscriptions = CreateDictionary();
+        }
+
+        protected virtual Dictionary<TKey, List<INotificationSubscription>> CreateDictionary()
+        {
+            return new Dictionary<TKey, List<INotificationSubscription>>();
+
+        }
+
         /// <summary>Used for locking internal resources in objects of this class and inherited classes to provide 
         /// thread safe operations.</summary>
         protected object Lock { get; } = new object();
 
-        protected virtual Dictionary<TKey, List<INotificationSubscription>> Subscriptions { get; } = new Dictionary<TKey, List<INotificationSubscription>>();
+        protected virtual Dictionary<TKey, List<INotificationSubscription>> Subscriptions { get; }
+    
+    //= new Dictionary<TKey, List<INotificationSubscription>>();
 
         /// <summary>Publishes a notification (event) of the given type (deterrmined by type parameters).
         /// <para>When this method is caled, the current event aggregator will find all type-matching subscriptions in order to identify
@@ -230,6 +250,46 @@ namespace IG.Lib.Events
             return subscription;
         }
 
+        /// <summary>Unsubscribes the subscription defined by <paramref name="subscription"/>, and returns true if
+        /// the operaiton was successful, and false if not.</summary>
+        /// <param name="subscription">The subscription object that represents and contains information on the 
+        /// subscription that needs to be unsubscribed. For the operation to be successful, subscription needs to
+        /// be the object created and returned by the current event aggregator. A copy of such an object could
+        /// not be located because the process is based on subscription object reference, rather than its value.</param>
+        /// <returns>True if the subscription specified by <paramref name="subscription"/> was found and removed,
+        /// false if not (e.g. subscription was not found, possibly already unsubscribed, or such a subscription
+        /// was never returned by the current event aggregator.)</returns>
+        /// <remarks>For this operation to succeed, the <paramref name="subscription"/> parameter must be the same
+        /// object (reference equality rather than value equality) that was returned by one of the subscription 
+        /// methods of the current event aggregator 
+        /// (e.g. <see cref="SubscribeToNotifications{TSender, TEventArgs, TFilterData}(NotificationHandler{TSender, TEventArgs}, NotificationFilterWithDataDelegate{TSender, TEventArgs, TFilterData}, TFilterData)"/>,
+        /// <see cref="SubscribeToNotifications{TSender, TEventArgs}(INotificationSubscriber{TSender, TEventArgs}, INotificationFilter{TSender, TEventArgs})"/>,
+        /// <see cref="SubscribeToNotifications{TSender, TEventArgs}(NotificationHandler{TSender, TEventArgs}, NotificationFilterDelegate{TSender, TEventArgs})"/>).</remarks>
+        public virtual bool UnSubscribe(INotificationSubscription subscription)
+        {
+            if (subscription == null)
+            {
+                throw new ArgumentNullException(nameof(subscription), "Subscription not specified (null reference).");
+            }
+            lock (Lock)
+            {
+                TKey key = CreateKey(subscription.SenderType, subscription.EventArgsType);
+                var matchingSubscriptions = GetMatchingSubscriptionListThreadUnsafe(key);
+                if (matchingSubscriptions == null)
+                {
+                    // Remark: it may be reconsidered whether it is better to throw in this case or just return.
+                    // throw new ArgumentException("There are no subscriptions matching the specified subscription object.");
+                    return false;
+                }
+                if (matchingSubscriptions.Contains(subscription))
+                {
+                    matchingSubscriptions.Remove(subscription);
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Returns the list of subscriptions contained under the specific key.
         /// <para>The returned list is NOT thread safe, i.e., several threads that obtain this list can not safely perform operations
         /// on it, and need to lock the list by <see cref="Lock"/> property.</para></summary>
@@ -261,14 +321,11 @@ namespace IG.Lib.Events
         {
             lock (Lock)
             {
-                if (Subscriptions.ContainsKey(key))
+                if (Subscriptions.ContainsKey(key))  
                 {
                     return Subscriptions[key].ToArray();
                 }
-                else
-                {
-                    return null;
-                }
+                return null;
             }
         }
 
@@ -337,22 +394,30 @@ namespace IG.Lib.Events
 
 
 
-    /// <summary>Struct used as key in generic event aggregators instead of <see cref="ValueTuple{Type, Type, Type}"/> when
+    /// <summary>Class used as key in generic event aggregators instead of <see cref="ValueTuple{Type, Type, Type}"/> when
     /// this type is not available (e.g. in .NET Framework versions earlier than 7.2).
-    /// <para>Important properties are that this is a value type, it is immutable, and implements <see cref="IEqualityComparer{EventTypeKey}"/>.</para></summary>
-    public class EventTypeKey : IEqualityComparer<EventTypeKey>
+    /// <para>If this type is used as key, the  <see cref="IEqualityComparer{EventTypeKey}"/> object must be passed to dictionary
+    /// constructor as parameter (you can use <see cref="EventTypeKeyEqualityComparer"/>).</para></summary>
+    public class EventTypeKey 
     {
         
-        private Type Key1_TSender;
+        public Type Key1_TSender { get; protected set; }
 
-        private Type Key2_TEventArgs;
+        public Type Key2_TEventArgs { get; protected set; }
 
         //private Type Key3_TFilterData;
 
-        public EventTypeKey(Type k1, Type k2) { Key1_TSender = k1; Key2_TEventArgs = k2; }
+        public EventTypeKey(Type k1_sender, Type k2_args) 
+        { Key1_TSender = k1_sender; Key2_TEventArgs = k2_args; }
+
+    }
 
 
-        bool IEqualityComparer<EventTypeKey>.Equals(EventTypeKey k1, EventTypeKey k2)
+    /// <summary>Equality comparer to be used in dictionaries that use <see cref="EventTypeKey"/> as dictionary key.</summary>
+    public class EventTypeKeyEqualityComparer : IEqualityComparer<EventTypeKey>
+    {
+
+        public bool Equals(EventTypeKey k1, EventTypeKey k2)
         {
             if (k1 == null && k2 == null)
                 return true;
@@ -362,16 +427,17 @@ namespace IG.Lib.Events
                 return k1.Key1_TSender.Equals(k2.Key1_TSender) && k1.Key2_TEventArgs.Equals(k2.Key2_TEventArgs); // && k1.Key3_TFilterData.Equals(k2.Key3_TFilterData);
         }
 
-        int IEqualityComparer<EventTypeKey>.GetHashCode(EventTypeKey key)
+        public int GetHashCode(EventTypeKey key)
         {
             int hashcode = 17;
-            hashcode = unchecked(hashcode * 314159 + (Key1_TSender == null? 3: Key1_TSender.GetHashCode()));
-            hashcode = unchecked(hashcode * 314159 + (Key2_TEventArgs == null ? 5 : Key2_TEventArgs.GetHashCode()));
-            //hashcode = unchecked(hashcode * 314159 + (Key3_TFilterData == null ? 7 : Key3_TFilterData.GetHashCode()));
+            hashcode = unchecked(hashcode * 314159 + (key.Key1_TSender == null ? 3 : key.Key1_TSender.GetHashCode()));
+            hashcode = unchecked(hashcode * 314159 + (key.Key2_TEventArgs == null ? 5 : key.Key2_TEventArgs.GetHashCode()));
+            //hashcode = unchecked(hashcode * 314159 + (key.Key3_TFilterData == null ? 7 : key.Key3_TFilterData.GetHashCode()));
             return hashcode;
         }
 
     }
+
 
 
 }

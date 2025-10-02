@@ -8,7 +8,14 @@ using System.Threading.Tasks;
 
 namespace IG.Tests.Events
 {
-    public class CityFilterData: GloballyIdentifiableTestUtil
+
+
+    /// <summary>Marker interfaces for filter data types used for tests.
+    /// <para>In general, filter data types don'n need to implement any interface but must be reference types.</para></summary>
+    public interface ITestFilterData : IGloballyIdentifiable
+    { }
+
+    public class CityFilterData: GloballyIdentifiableTestUtil, ITestFilterData, IGloballyIdentifiable
     {
         public CityFilterData(int minInhabitants = 0, int maxInhabitants = 50000000, double minRating = 0.0, double maxRating = 10.0)
         {

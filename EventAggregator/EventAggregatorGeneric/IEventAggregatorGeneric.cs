@@ -107,6 +107,23 @@ namespace IG.Lib.Events
             )
             where TSender : class;
 
+        /// <summary>Unsubscribes the subscription defined by <paramref name="subscription"/>, and returns true if
+        /// the operaiton was successful, and false if not.</summary>
+        /// <param name="subscription">The subscription object that represents and contains information on the 
+        /// subscription that needs to be unsubscribed. For the operation to be successful, subscription needs to
+        /// be the object created and returned by the current event aggregator. A copy of such an object could
+        /// not be located because the process is based on subscription object reference, rather than its value.</param>
+        /// <returns>True if the subscription specified by <paramref name="subscription"/> was found and removed,
+        /// false if not (e.g. subscription was not found, possibly already unsubscribed, or such a subscription
+        /// was never returned by the current event aggregator.)</returns>
+        /// <remarks>For this operation to succeed, the <paramref name="subscription"/> parameter must be the same
+        /// object (reference equality rather than value equality) that was returned by one of the subscription 
+        /// methods of the current event aggregator 
+        /// (e.g. <see cref="SubscribeToNotifications{TSender, TEventArgs, TFilterData}(NotificationHandler{TSender, TEventArgs}, NotificationFilterWithDataDelegate{TSender, TEventArgs, TFilterData}, TFilterData)"/>,
+        /// <see cref="SubscribeToNotifications{TSender, TEventArgs}(INotificationSubscriber{TSender, TEventArgs}, INotificationFilter{TSender, TEventArgs})"/>,
+        /// <see cref="SubscribeToNotifications{TSender, TEventArgs}(NotificationHandler{TSender, TEventArgs}, NotificationFilterDelegate{TSender, TEventArgs})"/>).</remarks>
+        bool UnSubscribe(INotificationSubscription subscription);
+
     }
 
 }

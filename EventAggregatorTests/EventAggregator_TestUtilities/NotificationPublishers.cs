@@ -21,9 +21,10 @@ namespace IG.Tests.Events
 
     }
 
+
     /// <summary>Used by tests that involve <see cref="IEventAggregatorGeneric"/> to manually publish any type of notifications
     /// via the <see cref="ITestPublisher.EventAggregator"/> property.</summary>
-    public interface ITestPublisher: IHasEventAggregator
+    public interface ITestPublisher: IHasEventAggregator, IGloballyIdentifiable
     {
 
         ///// <summary>Event aggregator used by the current object to publish notifications / events."/>.</summary>
@@ -51,7 +52,9 @@ namespace IG.Tests.Events
     /// </summary>
     /// <typeparam name="TSender">Type of sender parameter of some publishing methods.</typeparam>
     /// <typeparam name="TEventArgs">Type of event data parameter of some publishing methods.</typeparam>
-    public interface ITestPublisher<TSender, TEventArgs> : ITestPublisher
+    public interface ITestPublisher<TSender, TEventArgs> :
+            ITestPublisher, 
+            IGloballyIdentifiable
         where TSender : class
     {
 
@@ -67,22 +70,13 @@ namespace IG.Tests.Events
         void PublishPlain(object sender, TEventArgs eventArgs);
     }
 
-    /// <summary>Test class that can be used used to publish notifications / events of type (<typeparamref name="TSender"/>, <typeparamref name="TEventArgs"/>),
-    /// or of type (<see cref="object"/>, <typeparamref name="TEventArgs"/>), or of arbitrary custom types.</summary>
-    /// <typeparam name="TSender">Sender type for default method <see cref="Publish(TSender, TEventArgs)"/> that publishes notifications.</typeparam>
-    /// <typeparam name="TEventArgs">Event data type for methods <see cref="Publish(TSender, TEventArgs)"/> and <see cref="PublishPlain(object, TEventArgs)"/>
-    /// that publish norifications of class-specified types.</typeparam>
-    /// <seealso cref="ITestPublisher{TSender, TEventArgs}"/>
-    public class TestPublisher<TSender, TEventArgs> : GloballyIdentifiableTestUtil, 
-            ITestPublisher<TSender, TEventArgs>, 
-            ITestPublisher
-        where TSender : TestPublisher<TSender, TEventArgs>
+
+    public abstract class TestPublisher : GloballyIdentifiableTestUtil,
+        ITestPublisher,
+        IHasEventAggregator,
+        IGloballyIdentifiable
     {
 
-        public TestPublisher(IEventAggregatorGeneric eventAggregator)
-        {
-            EventAggregator = eventAggregator;
-        }
 
         ///<inheritdoc/>
         public virtual IEventAggregatorGeneric EventAggregator { get; protected set; }
@@ -95,6 +89,49 @@ namespace IG.Tests.Events
             {
                 EventAggregator = eventAggregator;
             }
+        }
+
+
+        ///<inheritdoc/>
+        ///<remarks>Thread safe.</remarks>
+        public virtual void CustomTypePublish<TSenderCustSig, TEventArgsCustSig>(TSenderCustSig sender, TEventArgsCustSig eventArgs)
+            where TSenderCustSig : class
+        {
+            lock (Lock)
+            {
+                if (EventAggregator == null)
+                {
+                    throw new InvalidOperationException($"Event aggregator is not specified on the publisher: {this}");
+                }
+                if (ConsoleOutput)
+                    Console.WriteLine($"Triggering custom event from {ToString()}: sender = {sender}(T:{typeof(TSenderCustSig).Name}); data = {eventArgs}(T:{typeof(TEventArgsCustSig).Name}).");
+                {
+                    if (ConsoleOutput)
+                        Console.WriteLine("  ERROR: Event aggregator to publish the notification is not specified.");
+                    EventAggregator.PublishNotification(sender, eventArgs);
+                }
+            }
+        }
+
+    }
+
+
+    /// <summary>Test class that can be used used to publish notifications / events of type (<typeparamref name="TSender"/>, <typeparamref name="TEventArgs"/>),
+    /// or of type (<see cref="object"/>, <typeparamref name="TEventArgs"/>), or of arbitrary custom types.</summary>
+    /// <typeparam name="TSender">Sender type for default method <see cref="Publish(TSender, TEventArgs)"/> that publishes notifications.</typeparam>
+    /// <typeparam name="TEventArgs">Event data type for methods <see cref="Publish(TSender, TEventArgs)"/> and <see cref="PublishPlain(object, TEventArgs)"/>
+    /// that publish norifications of class-specified types.</typeparam>
+    /// <seealso cref="ITestPublisher{TSender, TEventArgs}"/>
+    public class TestPublisher<TSender, TEventArgs> : TestPublisher, 
+            ITestPublisher<TSender, TEventArgs>, 
+            ITestPublisher,
+            IGloballyIdentifiable
+        where TSender : class  //, ITestPublisher
+    {
+
+        public TestPublisher(IEventAggregatorGeneric eventAggregator)
+        {
+            EventAggregator = eventAggregator;
         }
 
         /// <inheritdoc/>
@@ -113,23 +150,23 @@ namespace IG.Tests.Events
             CustomTypePublish<object, TEventArgs>(sender, eventArgs);
         }
 
-        ///<inheritdoc/>
-        ///<remarks>Thread safe.</remarks>
-        public virtual void CustomTypePublish<TSenderCustSig, TEventArgsCustSig>(TSenderCustSig sender, TEventArgsCustSig eventArgs)
-            where TSenderCustSig : class
-        {
-            lock (Lock)
-            {
-                if (ConsoleOutput)
-                    Console.WriteLine($"Triggering custom event from {ToString()}: sender = {sender}(T:{typeof(TSenderCustSig).Name}); data = {eventArgs}(T:{typeof(TEventArgsCustSig).Name}).");
-                if (EventAggregator == null)
-                {
-                    if (ConsoleOutput)
-                        Console.WriteLine("  ERROR: Event aggregator to publish the notification is not specified.");
-                    EventAggregator.PublishNotification(sender, eventArgs);
-                }
-            }
-        }
+        /////<inheritdoc/>
+        /////<remarks>Thread safe.</remarks>
+        //public virtual void CustomTypePublish<TSenderCustSig, TEventArgsCustSig>(TSenderCustSig sender, TEventArgsCustSig eventArgs)
+        //    where TSenderCustSig : class
+        //{
+        //    lock (Lock)
+        //    {
+        //        if (ConsoleOutput)
+        //            Console.WriteLine($"Triggering custom event from {ToString()}: sender = {sender}(T:{typeof(TSenderCustSig).Name}); data = {eventArgs}(T:{typeof(TEventArgsCustSig).Name}).");
+        //        if (EventAggregator == null)
+        //        {
+        //            if (ConsoleOutput)
+        //                Console.WriteLine("  ERROR: Event aggregator to publish the notification is not specified.");
+        //            EventAggregator.PublishNotification(sender, eventArgs);
+        //        }
+        //    }
+        //}
 
         /// <inheritdoc/>
         /// <remarks>Thread safe.</remarks>
@@ -152,7 +189,8 @@ namespace IG.Tests.Events
     /// <seealso cref="ITestPublisher{TSender, TEventArgs}"/>
     public class TestPublisher<TSender, TEventArgs, TAltEventArgs> : TestPublisher<TSender, TEventArgs>,
             ITestPublisher<TSender, TEventArgs>,
-            ITestPublisher
+            ITestPublisher,
+            IGloballyIdentifiable
         where TSender : TestPublisher<TSender, TEventArgs, TAltEventArgs>
     {
 

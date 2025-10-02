@@ -8,7 +8,14 @@ using System.Threading.Tasks;
 
 namespace IG.Tests.Events
 {
-    public class WindowData: GloballyIdentifiableTestUtil
+
+    /// <summary>Marker interfaces for event data types used for tests.
+    /// <para>In general, event data types don'n need to implement any interface and can even be value types.</para></summary>
+    public interface ITestEventData: IGloballyIdentifiable
+    {  }
+
+    public class WindowData: GloballyIdentifiableTestUtil, ITestEventData, 
+        IGloballyIdentifiable
     {
         public WindowData(string windowName, int windowHandle, string ownerName) 
         { WindowName = windowName; WindowHandle = windowHandle; OwnerName = ownerName; }
@@ -21,7 +28,8 @@ namespace IG.Tests.Events
         }
     }
 
-    public class CityData: GloballyIdentifiableTestUtil
+    public class CityData: GloballyIdentifiableTestUtil, ITestEventData, 
+        IGloballyIdentifiable
     {
         public CityData(string name, int inhabitants) 
         { Name = name; Inhabitants = inhabitants; }
@@ -34,7 +42,8 @@ namespace IG.Tests.Events
     }
 
 
-    public class CityDataExtended : CityData
+    public class CityDataExtended : CityData, ITestEventData, 
+        IGloballyIdentifiable
     {
         public CityDataExtended(string name, int inhabitants, double rating) : base(name, inhabitants)
         { Rating = rating; }

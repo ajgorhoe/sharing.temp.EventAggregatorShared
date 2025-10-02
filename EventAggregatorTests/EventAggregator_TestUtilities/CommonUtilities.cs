@@ -9,6 +9,14 @@ namespace IG.Tests.Events
 
     // Copyright (c) Igor Grešovnik (2008 - present); Investigative Generic Library's experimentation project.
 
+
+    /// <summary>Classes that contain unique application-level ID. This helps identify objects passed around in tests.</summary>
+    public interface IGloballyIdentifiable
+    {
+        int ObjectId { get; }
+    }
+
+
     /// <summary>Base class for classes whose objects have a unique application-wide ID.</summary>
     public abstract class GloballyIdentifiableTestUtil
     {
@@ -39,7 +47,37 @@ namespace IG.Tests.Events
         }
     }
 
+    public class TestEventInfo: GloballyIdentifiableTestUtil, IGloballyIdentifiable
+    {
 
+        public TestEventInfo(object sender, object eventArgs)
+        {
+            SenderObject = sender;
+            EventArgsObject = eventArgs; 
+        }
+
+        public object SenderObject { get; protected set; }
+
+        public object EventArgsObject { get; protected set; }
+
+        public ITestPublisher SenderTestable {
+            get {
+                return SenderObject == null? null: SenderObject as ITestPublisher;
+            }
+        }
+
+        public ITestEventData EventArgsTestable {
+            get
+            {
+                return EventArgsObject == null? null: EventArgsObject as ITestEventData;
+            } 
+        }
+
+        /// <summary>Returns <see cref="IGloballyIdentifiable.ObjectId"/> of the event's data, 
+        /// or -1 if event's data does not exist.</summary>
+        public int DataId { get { return EventArgsTestable == null ? -1 : EventArgsTestable.ObjectId;  } }
+
+    }
 
 
 
