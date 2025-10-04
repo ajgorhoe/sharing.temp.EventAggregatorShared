@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!--
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <TargetFrameworks>net10.0;net8.0;net48;netstandard2.0</TargetFrameworks>
+    -->
+		<TargetFrameworks>net10.0;net8.0;net48;netstandard2.0</TargetFrameworks>
+		<OutputType>Library</OutputType>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<AssemblyName>EventAggregator</AssemblyName>
+		<PackageId>EventAggregator_Standard</PackageId>
+		<RootNamespace>IG.Lib.Events</RootNamespace>
+		<Version>1.9.1</Version>
+		<AssemblyVersion>1.9.1</AssemblyVersion>
+		<FileVersion>1.9.1</FileVersion>
+		<Authors>Igor Grešovnik</Authors>
+		<Company>Igor Grešovnik</Company>
+		<ProductName>IGLib_EventAggregator</ProductName>
+		<Product>Investigative Generic Library (IGLib) - EventAggregator</Product>
+		<Copyright>Copyright (c) Igor Grešovnik, 2008 - present.</Copyright>
+		<Description>Generic event aggregator utility for event driven applications to facilitate decoupling of dependencies.</Description>
+
+		<PackageLicenseExpression>IGLib Binary Redistributable Licence</PackageLicenseExpression>
+		<PackageLicenseUrl>http://www2.arnes.si/%7Eljc3m2/igor/software/IGLibShellApp/License_IGShel.html</PackageLicenseUrl>
+
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- The referenced InitModules below ensure that source code repositories are cloned at the correct reference.
+			Attributes:
+		To prevent copying output of referenced project to output of this project (e.g. DLLs, but not text files):
+		  ReferenceOutputAssembly="false"
+		To prevent this reference to appear in NuGet package of this project:
+		  PrivateAssets="All"
+		ReferenceOutputAssembly="false" PrivateAssets="All"   -->
+		<ProjectReference Include="..\0InitModules\InitModulesEventAggregator\InitModulesEventAggregator.csproj"
+		      ReferenceOutputAssembly="false" PrivateAssets="All" />
+	</ItemGroup>
+
+</Project>

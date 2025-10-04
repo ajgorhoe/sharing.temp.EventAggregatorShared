@@ -6,7 +6,7 @@
     <TargetFrameworks>net10.0;net8.0;net48;netstandard2.0</TargetFrameworks>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     -->
-    <TargetFrameworks>net10.0;net8.0</TargetFrameworks>
+    <TargetFrameworks>net10.0;net8.0;net48;netstandard2.0</TargetFrameworks>
     <OutputType>Library</OutputType>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
@@ -19,9 +19,19 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\IGLibCore\src\IGLib.Core\IGLib.Core.csproj" />
     <ProjectReference Include="..\EventAggregator\EventAggregator.csproj" />
+    <ProjectReference Include="..\..\..\IGLibCore\src\IGLib.Core\IGLib.Core.csproj" />
+	  <!-- The referenced InitModules below ensure that source code repositories are cloned at the correct reference.
+			Attributes:
+		To prevent copying output of referenced project to output of this project (e.g. DLLs, but not text files):
+		  ReferenceOutputAssembly="false"
+		To prevent this reference to appear in NuGet package of this project:
+		  PrivateAssets="All"
+		ReferenceOutputAssembly="false" PrivateAssets="All"   -->
+	  <ProjectReference Include="..\0InitModules\InitModulesEventAggregator\InitModulesEventAggregator.csproj"
+	        ReferenceOutputAssembly="false" PrivateAssets="All" />
   </ItemGroup>
+	
   
   <PropertyGroup>
     <AssemblyName>EventAggregatorTests</AssemblyName>
@@ -38,6 +48,5 @@
     <PackageLicenseUrl>http://www2.arnes.si/%7Eljc3m2/igor/software/IGLibShellApp/License_IGShel.html</PackageLicenseUrl>
     
   </PropertyGroup>
-
 
 </Project>

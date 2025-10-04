@@ -1,13 +1,9 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.12.35707.178
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.11018.127 d18.0
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EventAggregator", "EventAggregator\EventAggregator.csproj", "{B6C3D4A6-CF46-4F19-9FAD-18511FC9DBBA}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EventAggregatorTests", "EventAggregatorTests\EventAggregatorTests.csproj", "{08D60321-FD1C-4B1D-91BF-221EB5CF5A1F}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Dependencies", "Dependencies", "{6A001F2C-EC07-4FD4-9738-9A6ED3FF0215}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2_Dependencies", "2_Dependencies", "{6A001F2C-EC07-4FD4-9738-9A6ED3FF0215}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "External", "External", "{31DC2473-034C-47E8-918D-E738937978C6}"
 EndProject
@@ -15,24 +11,50 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "IGLibModules", "IGLibModule
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IGLib.Core", "..\IGLibCore\src\IGLib.Core\IGLib.Core.csproj", "{A4991B6D-08BF-9E76-E3B6-738452EE3299}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "1_InitModules", "1_InitModules", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "0_SolutionItems", "0_SolutionItems", "{2EA191B5-9B49-41D2-8E37-78D780811C96}"
+	ProjectSection(SolutionItems) = preProject
+		EventAggregatorGeneric.jpg = EventAggregatorGeneric.jpg
+		event_aggregator_generic.docx = event_aggregator_generic.docx
+		LICENSE.md = LICENSE.md
+		README.md = README.md
+		repository_ajgorhoe_IGLib.modules.IGLibEventAggregator.url = repository_ajgorhoe_IGLib.modules.IGLibEventAggregator.url
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EventAggregator", "src\EventAggregator\EventAggregator.csproj", "{9E4168B1-B1A0-C858-7ADE-AE3F3916A770}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EventAggregatorTests", "src\EventAggregatorTests\EventAggregatorTests.csproj", "{C698D980-33C7-88DC-01C9-7FAA5D9536A4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InitModulesEventAggregator", "src\0InitModules\InitModulesEventAggregator\InitModulesEventAggregator.csproj", "{07DB7690-4B2D-4B73-9E5F-15562A417A0D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "InitializationProjects", "InitializationProjects", "{F3D2A8A9-8598-4810-B47E-854CDF75EC71}"
+	ProjectSection(SolutionItems) = preProject
+		src\0InitModules\InitializationProjects.md = src\0InitModules\InitializationProjects.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{B6C3D4A6-CF46-4F19-9FAD-18511FC9DBBA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{B6C3D4A6-CF46-4F19-9FAD-18511FC9DBBA}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{B6C3D4A6-CF46-4F19-9FAD-18511FC9DBBA}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{B6C3D4A6-CF46-4F19-9FAD-18511FC9DBBA}.Release|Any CPU.Build.0 = Release|Any CPU
-		{08D60321-FD1C-4B1D-91BF-221EB5CF5A1F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{08D60321-FD1C-4B1D-91BF-221EB5CF5A1F}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{08D60321-FD1C-4B1D-91BF-221EB5CF5A1F}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{08D60321-FD1C-4B1D-91BF-221EB5CF5A1F}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A4991B6D-08BF-9E76-E3B6-738452EE3299}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{A4991B6D-08BF-9E76-E3B6-738452EE3299}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A4991B6D-08BF-9E76-E3B6-738452EE3299}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A4991B6D-08BF-9E76-E3B6-738452EE3299}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9E4168B1-B1A0-C858-7ADE-AE3F3916A770}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9E4168B1-B1A0-C858-7ADE-AE3F3916A770}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9E4168B1-B1A0-C858-7ADE-AE3F3916A770}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9E4168B1-B1A0-C858-7ADE-AE3F3916A770}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C698D980-33C7-88DC-01C9-7FAA5D9536A4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C698D980-33C7-88DC-01C9-7FAA5D9536A4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C698D980-33C7-88DC-01C9-7FAA5D9536A4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C698D980-33C7-88DC-01C9-7FAA5D9536A4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{07DB7690-4B2D-4B73-9E5F-15562A417A0D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{07DB7690-4B2D-4B73-9E5F-15562A417A0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{07DB7690-4B2D-4B73-9E5F-15562A417A0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{07DB7690-4B2D-4B73-9E5F-15562A417A0D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -41,6 +63,8 @@ Global
 		{31DC2473-034C-47E8-918D-E738937978C6} = {6A001F2C-EC07-4FD4-9738-9A6ED3FF0215}
 		{4FD189FE-94C5-4A63-A751-DAA32366DF67} = {6A001F2C-EC07-4FD4-9738-9A6ED3FF0215}
 		{A4991B6D-08BF-9E76-E3B6-738452EE3299} = {4FD189FE-94C5-4A63-A751-DAA32366DF67}
+		{07DB7690-4B2D-4B73-9E5F-15562A417A0D} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{F3D2A8A9-8598-4810-B47E-854CDF75EC71} = {2EA191B5-9B49-41D2-8E37-78D780811C96}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {4F8C4B98-DDF1-4500-8F31-6BD71EF55F39}
